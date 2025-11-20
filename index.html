@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Christmas Surprise Gift</title>
+    <link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+
+    <style>
+         :root {
+            --gold: #FFD700;
+            --gold-gradient: linear-gradient(45deg, #FFD700, #FFA500, #FFD700);
+        }
+        
+        body {
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Poppins', sans-serif;
+            overflow: hidden;
+            user-select: none;
+            background: #000;
+        }
+        /* Background Setup */
+        
+        #bg-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -5;
+        }
+        
+        #staticBg,
+        #videoBg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: opacity 1.5s ease-in-out;
+        }
+        
+        #staticBg {
+            z-index: 1;
+            opacity: 1;
+        }
+        
+        #videoBg {
+            z-index: 0;
+            opacity: 0;
+        }
+        /* Snow Effect */
+        
+        .snowflake {
+            position: absolute;
+            top: -10px;
+            color: white;
+            opacity: 0.8;
+            animation: fall linear infinite;
+            z-index: 0;
+        }
+        
+        @keyframes fall {
+            to {
+                transform: translateY(105vh);
+            }
+        }
+        /* Glass Panel */
+        
+        .glass-panel {
+            position: relative;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 0 40px rgba(255, 215, 0, 0.2);
+            border-radius: 30px;
+            padding: 30px;
+            text-align: center;
+            z-index: 10;
+            width: 320px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        h1 {
+            font-family: 'Mountains of Christmas', cursive;
+            background: var(--gold-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-size: 36px;
+            margin: 0 0 20px 0;
+            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.5));
+        }
+        /* Scratch Card Area */
+        
+        .scratch-card-container {
+            position: relative;
+            width: 300px;
+            height: 300px;
+            border-radius: 20px;
+            overflow: hidden;
+            border: 4px solid #fff;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+            margin: 0 auto;
+            background: #fff;
+            flex-shrink: 0;
+        }
+        
+        .prize-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, #b71c1c, #880e4f);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            z-index: 1;
+        }
+        
+        .prize-amount {
+            font-size: 48px;
+            font-weight: 800;
+            margin: 10px 0;
+            color: transparent;
+            background: var(--gold-gradient);
+            -webkit-background-clip: text;
+            background-clip: text;
+            text-shadow: 0px 2px 10px rgba(0, 0, 0, 0.3);
+            /* ⭐ Initially Blurred/Hidden */
+            filter: blur(15px);
+            opacity: 0.5;
+            transition: all 0.5s ease;
+        }
+        
+        .prize-amount.revealed {
+            filter: blur(0px);
+            opacity: 1;
+            transform: scale(1.1);
+        }
+        /* Canvas Layers */
+        
+        #scratchCanvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 2;
+            cursor: grab;
+            transition: opacity 0.8s ease;
+        }
+        
+        #particleCanvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 3;
+            pointer-events: none;
+            /* ⭐ Blending Mode for Beautiful Sparks */
+            mix-blend-mode: screen;
+        }
+        /* Progress */
+        
+        .progress-container {
+            width: 100%;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            margin-top: 15px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: var(--gold-gradient);
+            transition: width 0.1s linear;
+            box-shadow: 0 0 10px #FFD700;
+        }
+        
+        #progressText {
+            font-size: 13px;
+            color: #fff;
+            margin-top: 10px;
+            font-weight: 600;
+            min-height: 25px;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+            transition: all 0.3s ease;
+        }
+        /* 🔥 GOLD TEXT ANIMATION */
+        
+        .gold-text-pop {
+            color: #ffffff !important;
+            font-size: 15px !important;
+            text-shadow: 0 0 10px #53534f, 0 0 20px #494744 !important;
+            animation: textPulse 1s infinite alternate;
+        }
+        
+        @keyframes textPulse {
+            from {
+                transform: scale(1);
+                opacity: 0.9;
+            }
+            to {
+                transform: scale(1.05);
+                opacity: 1;
+            }
+        }
+        /* Claim Button */
+        
+        .claim-btn {
+            display: none;
+            margin-top: 15px;
+            padding: 12px 25px;
+            background: var(--gold-gradient);
+            color: #880e4f;
+            font-weight: 800;
+            font-size: 16px;
+            text-decoration: none;
+            border-radius: 50px;
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.6);
+            animation: pulse 1.5s infinite;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            z-index: 100;
+        }
+        
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+                box-shadow: 0 0 0 0 rgba(255, 215, 0, 0.7);
+            }
+            70% {
+                transform: scale(1.05);
+                box-shadow: 0 0 0 10px rgba(255, 215, 0, 0);
+            }
+            100% {
+                transform: scale(1);
+                box-shadow: 0 0 0 0 rgba(255, 215, 0, 0);
+            }
+        }
+        
+        #confetti-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 20;
+        }
+    </style>
+</head>
+
+<body>
+
+    <audio id="bgMusic" loop>
+        <source src="https://www.dropbox.com/scl/fi/trse98iow6xr7w2mduj4l/Christmas-Background-Music-For-Videos-Royalty-Free-Tis-the-Season-PureComposition-Royalty-Free-Music-youtube.mp3?rlkey=706705102rl83efvepdg1n58g&raw=1" type="audio/mpeg">
+    </audio>
+
+    <div id="bg-container">
+        <img id="staticBg" src="https://www.dropbox.com/scl/fi/qg54u6gnyx3ki1s69lwxv/1382.webp?rlkey=uxrzh2kk0c0yts75l8riq7c4h&st=ha4nqil3&dl=1" alt="Background">
+        <video id="videoBg" muted loop playsinline>
+            <source src="https://www.dropbox.com/scl/fi/fi2aou6j8bok8dql1ruc5/Christmas_Animation_Generation_Request-1.mp4?rlkey=fztz24wwiypueyw6ji9ykvcpq&st=fms59bep&dl=1" type="video/mp4">
+        </video>
+    </div>
+
+    <div id="snow-container"></div>
+    <canvas id="confetti-canvas"></canvas>
+
+    <div class="glass-panel">
+        <h1>Merry Christmas🎄</h1>
+
+        <div class="scratch-card-container" id="cardContainer">
+            <div class="prize-layer">
+                <div style="font-size: 14px; color:#ddd;">Congratulations!</div>
+                <div style="font-size:50px; margin-top:5px;">🎁</div>
+                <div class="prize-amount" id="prizeValue">...</div>
+                <div style="font-size:18px; letter-spacing: 2px;">UNITS</div>
+            </div>
+            <canvas id="scratchCanvas"></canvas>
+            <canvas id="particleCanvas"></canvas>
+        </div>
+
+        <div class="progress-container" id="progressWrap">
+            <div class="progress-fill" id="progressBar"></div>
+        </div>
+        <div id="progressText">စတင်ခြစ်ပြီး ကံစမ်းနိုင်ပါတယ်ရှင်...</div>
+
+        <a href="http://telegram.me/Seven7PlusEntertainmentbot" target="_blank" class="claim-btn" id="claimButton">
+            🎁 ဆုလက်ဆောင်ထုတ်ယူပါ 🎁
+        </a>
+    </div>
+
+    <script>
+        // ⭐ CONFIGURATION: 120 SECONDS
+        const TARGET_DURATION = 120000;
+        const TEXT_APPEAR_DELAY = 10000; // 10 Seconds
+
+        const canvas = document.getElementById('scratchCanvas');
+        const ctx = canvas.getContext('2d');
+        const pCanvas = document.getElementById('particleCanvas');
+        const pCtx = pCanvas.getContext('2d');
+
+        const width = 300;
+        const height = 300;
+        canvas.width = width;
+        canvas.height = height;
+        pCanvas.width = width;
+        pCanvas.height = height;
+
+        const music = document.getElementById('bgMusic');
+        const progressBar = document.getElementById('progressBar');
+        const progressText = document.getElementById('progressText');
+        const staticBg = document.getElementById('staticBg');
+        const videoBg = document.getElementById('videoBg');
+        const claimButton = document.getElementById('claimButton');
+        const prizeValue = document.getElementById('prizeValue');
+
+        let coverImageObj = null;
+        let particles = [];
+        let gameStartTime = null;
+
+        function initGame() {
+            const hasPlayed = localStorage.getItem('xmas_final_gold_v1');
+            if (hasPlayed) {
+                const savedPrize = localStorage.getItem('xmas_prize_gold_v1') || "10,000";
+                showWinnerState(savedPrize);
+            } else {
+                const rand = Math.random() * 100;
+                let prize = (rand < 20) ? "30,000" : (rand < 70) ? "20,000" : "10,000";
+                document.getElementById('prizeValue').innerText = prize;
+                loadCoverImage();
+                animateParticles();
+            }
+        }
+
+        function loadCoverImage() {
+            ctx.fillStyle = "#146B3A";
+            ctx.fillRect(0, 0, width, height);
+            coverImageObj = new Image();
+            coverImageObj.crossOrigin = "Anonymous";
+            coverImageObj.src = "https://www.dropbox.com/scl/fi/1069kjw7qajorzn6415d1/christmas-background-with-christmas-decoration-marketing-piece-compositions-1.webp?rlkey=mdua86ylbe1h8ixif2mxf50xx&st=0o0omo20&dl=1";
+            coverImageObj.onload = function() {
+                drawCover();
+            };
+        }
+
+        function drawCover() {
+            ctx.globalCompositeOperation = 'source-over';
+            ctx.drawImage(coverImageObj, 0, 0, width, height);
+            ctx.fillStyle = "#fff";
+            ctx.font = "bold 24px 'Poppins', sans-serif";
+            ctx.shadowColor = "black";
+            ctx.shadowBlur = 5;
+            ctx.textAlign = "center";
+            ctx.fillText("SCRATCH FAST!", width / 2, height / 2);
+            ctx.shadowBlur = 0;
+        }
+
+        // ⭐ REFREEZING LOGIC
+        setInterval(() => {
+            if (!gameStartTime || isCompleted) return;
+            ctx.globalCompositeOperation = 'source-over';
+            ctx.globalAlpha = 0.03;
+            ctx.drawImage(coverImageObj, 0, 0, width, height);
+            ctx.globalAlpha = 1.0;
+            checkProgress(true);
+        }, 100);
+
+        // --- ⭐ BEAUTIFUL BRUSH PARTICLES ---
+        class Particle {
+            constructor(x, y) {
+                this.x = x;
+                this.y = y;
+                this.size = Math.random() * 4 + 2; // Slightly larger
+                this.speedX = (Math.random() - 0.5) * 5; // Faster spread
+                this.speedY = (Math.random() - 0.5) * 5;
+                this.life = 1.0;
+
+                // Beautiful Color Palette (Gold, White, Sparkle)
+                const colors = ['#FFD700', '#FFFFFF', '#FDB931', '#FFFACD'];
+                this.color = colors[Math.floor(Math.random() * colors.length)];
+            }
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+                this.life -= 0.04;
+            }
+            draw() {
+                pCtx.globalCompositeOperation = 'lighter'; // Glowing effect
+                pCtx.fillStyle = this.color;
+                pCtx.globalAlpha = this.life;
+                pCtx.beginPath();
+                pCtx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                pCtx.fill();
+                pCtx.globalAlpha = 1.0;
+            }
+        }
+
+        function animateParticles() {
+            pCtx.clearRect(0, 0, width, height);
+            for (let i = 0; i < particles.length; i++) {
+                particles[i].update();
+                particles[i].draw();
+                if (particles[i].life <= 0) {
+                    particles.splice(i, 1);
+                    i--;
+                }
+            }
+            requestAnimationFrame(animateParticles);
+        }
+
+        // --- Interaction ---
+        let isDrawing = false;
+        let isCompleted = false;
+
+        function startExperience() {
+            if (!gameStartTime) {
+                gameStartTime = Date.now();
+                staticBg.style.opacity = 0;
+                videoBg.style.opacity = 1;
+                videoBg.play().catch(() => {});
+                music.play().catch(() => {});
+            }
+        }
+
+        function getPos(e) {
+            const rect = canvas.getBoundingClientRect();
+            const t = e.touches ? e.touches[0] : e;
+            return {
+                x: (t.clientX - rect.left) * (width / rect.width),
+                y: (t.clientY - rect.top) * (height / rect.height)
+            };
+        }
+
+        function scratch(x, y) {
+            if (isCompleted) return;
+            startExperience();
+
+            ctx.globalCompositeOperation = 'destination-out';
+            ctx.beginPath();
+            ctx.arc(x, y, 15, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Add more particles for beautiful effect
+            for (let i = 0; i < 5; i++) particles.push(new Particle(x, y));
+
+            checkProgress(false);
+        }
+
+        function checkProgress(isPassive) {
+            if (isCompleted) return;
+
+            const imageData = ctx.getImageData(0, 0, width, height);
+            let cleared = 0;
+            for (let i = 3; i < imageData.data.length; i += 16) {
+                if (imageData.data[i] < 128) cleared++;
+            }
+            let percent = Math.floor((cleared / (imageData.data.length / 16)) * 100);
+
+            const timeElapsed = Date.now() - gameStartTime;
+
+            // ⭐ TEXT LOGIC (10s Delay + Gold Color)
+            if (timeElapsed < TARGET_DURATION) {
+                if (percent > 95) {
+                    percent = 95;
+                    ctx.globalCompositeOperation = 'source-over';
+                    ctx.globalAlpha = 0.2;
+                    ctx.drawImage(coverImageObj, 0, 0, width, height);
+
+                    progressText.innerText = "❄️ ပြန်ခဲနေပြီနော် ❄️";
+                    progressText.className = ""; // Remove gold class
+                    progressText.style.color = "#00FFFF"; // Cyan for Ice
+
+                } else {
+                    // Check if 10 Seconds have passed
+                    if (timeElapsed > TEXT_APPEAR_DELAY) {
+                        // ⭐ SHOW GOLD TEXT AFTER 10s
+                        progressText.innerText = "ခက်ခဲနေလဲ ဆက်ခြစ်ရအုံးမှာပဲလေ...";
+                        progressText.className = "gold-text-pop"; // Add Gold Class
+                        progressText.style.color = ""; // Reset inline color to use class
+                    } else {
+                        // BEFORE 10s
+                        progressText.innerText = isPassive ? "ပြန်ပိတ်သွားမယ်နော်..." : "ကြိုးစားထားနော်...";
+                        progressText.className = ""; // Reset class
+                        progressText.style.color = isPassive ? "#ff5252" : "#fff";
+                    }
+                }
+            } else {
+                progressText.innerText = "အချိန်ပြည့်ပါပြီ! ဆက်ခြစ်ပါ!";
+                progressText.className = "";
+                progressText.style.color = "#4CAF50";
+            }
+
+            progressBar.style.width = percent + '%';
+
+            if (percent >= 90 && timeElapsed >= TARGET_DURATION) {
+                finishGame();
+            }
+        }
+
+        function finishGame() {
+            isCompleted = true;
+            const prize = document.getElementById('prizeValue').innerText;
+            localStorage.setItem('xmas_final_gold_v1', 'true');
+            localStorage.setItem('xmas_prize_gold_v1', prize);
+            showWinnerState(prize);
+        }
+
+        function showWinnerState(prize) {
+            isCompleted = true;
+            document.getElementById('prizeValue').innerText = prize;
+            prizeValue.classList.add('revealed');
+
+            canvas.style.opacity = 0;
+            pCanvas.style.display = 'none';
+            document.getElementById('progressWrap').style.display = 'none';
+
+            progressText.innerHTML = "🎉 ဂုဏ်ယူပါတယ်! <br>ဆုလက်ဆောင်ရယူရန် အောက်ပါခလုတ်ကိုနှိပ်ပါ";
+            progressText.className = "";
+            progressText.style.color = "#FF0000"; // Red for final text
+            progressText.style.textShadow = "0 0 10px rgba(255, 255, 255, 0.8)";
+            progressText.style.fontSize = "20px";
+
+            claimButton.style.display = 'inline-block';
+
+            staticBg.style.opacity = 0;
+            videoBg.style.opacity = 1;
+            videoBg.play().catch(() => {});
+
+            fireConfetti();
+            setTimeout(() => canvas.style.display = 'none', 800);
+        }
+
+        // Events
+        ['mousedown', 'touchstart'].forEach(evt => canvas.addEventListener(evt, (e) => {
+            isDrawing = true;
+            scratch(getPos(e).x, getPos(e).y);
+            if (evt === 'touchstart') e.preventDefault();
+        }));
+        ['mousemove', 'touchmove'].forEach(evt => canvas.addEventListener(evt, (e) => {
+            if (isDrawing) {
+                scratch(getPos(e).x, getPos(e).y);
+                if (evt === 'touchmove') e.preventDefault();
+            }
+        }));
+        ['mouseup', 'touchend'].forEach(evt => canvas.addEventListener(evt, () => isDrawing = false));
+
+        // Confetti
+        function fireConfetti() {
+            const cCanvas = document.getElementById('confetti-canvas');
+            const cCtx = cCanvas.getContext('2d');
+            cCanvas.width = window.innerWidth;
+            cCanvas.height = window.innerHeight;
+            const pieces = Array.from({
+                length: 100
+            }).map(() => ({
+                x: cCanvas.width / 2,
+                y: cCanvas.height / 2,
+                vx: (Math.random() - 0.5) * 10,
+                vy: (Math.random() - 0.5) * 10 - 5,
+                color: `hsl(${Math.random()*360}, 100%, 50%)`,
+                size: Math.random() * 8 + 4
+            }));
+
+            function draw() {
+                cCtx.clearRect(0, 0, cCanvas.width, cCanvas.height);
+                pieces.forEach((p, i) => {
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.vy += 0.2;
+                    cCtx.fillStyle = p.color;
+                    cCtx.fillRect(p.x, p.y, p.size, p.size);
+                    if (p.y > cCanvas.height) pieces.splice(i, 1);
+                });
+                if (pieces.length) requestAnimationFrame(draw);
+            }
+            draw();
+        }
+
+        setInterval(() => {
+            const f = document.createElement('div');
+            f.classList.add('snowflake');
+            f.innerText = '❄';
+            f.style.left = Math.random() * 100 + 'vw';
+            f.style.fontSize = (Math.random() * 10 + 10) + 'px';
+            f.style.animationDuration = (Math.random() * 3 + 2) + 's';
+            document.getElementById('snow-container').appendChild(f);
+            setTimeout(() => f.remove(), 5000);
+        }, 200);
+
+        initGame();
+    </script>
+</body>
+
+</html>
